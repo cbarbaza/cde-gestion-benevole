@@ -69,7 +69,7 @@ Pas de composant de navigation tant qu'une 2e page n'existe pas : l'ajouter = un
 
 Chaque étape se termine sur un critère vérifiable. À découper en tickets dans `.scratch/refonte-vue/issues/` au moment de l'exécution.
 
-0. **Préalable** : committer `index.html` (le déplacer en `docs/legacy/index.html`), `GLOSSARY.md`, `docs/`, `.scratch/`. Vérifier le schéma réel de prod (`avec_enfant` : type, `not null`, défaut) via `supabase db pull` ou le dashboard. *Fait quand* : l'ancienne version est dans git et le schéma de prod est noté.
+0. **Préalable** : committer `index.html` (le déplacer en `docs/legacy/index.html`), `GLOSSARY.md`, `docs/`, `.scratch/`. Schéma réel de `avec_enfant` vérifié : `boolean not null default false` (voir le ticket Choix de la base locale) ; comparer le reste des tables au README via `supabase db pull` ou le dashboard. *Fait quand* : l'ancienne version est dans git et le schéma de prod est noté.
 1. **Scaffold** : `npm create vue@latest`, hash history, `base: './'`, viewport, `.editorconfig`, Makefile. *Fait quand* : `make check` passe sur une page vide.
 2. **Domaine + tests** : `types`, `dates`, `shifts` (récurrences en donnée), script golden dans `docs/tools/`, tests de `shiftStatus` / filtres / `mergeShifts` / bornes. *Fait quand* : `make test` vert, golden identique à l'ancien code.
 3. **Supabase local** : `supabase init`, migration initiale (tables, RLS, policies, `avec_enfant`), `.env.*`. *Fait quand* : `make db-reset` crée le schéma et l'ancien `index.html`, pointé sur le local, fonctionne.

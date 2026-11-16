@@ -14,3 +14,5 @@ Quelle base locale retenir (voir les options de la recherche), et quelle est la 
 - **Mode démo supprimé** (écart volontaire à l'iso-fonctionnel : le repli automatique sur de fausses données non persistées était un piège). `mockMode`/`seedMockData`/bandeau orange disparaissent ; en cas d'échec réseau, message d'erreur explicite à la place de la liste.
 - **Repository** : un seul module concret `shiftsRepo.ts` (list/add/delete pour `extra_shifts` et `signups` + types de ligne), seul fichier important `supabase-js`. Pas d'interface abstraite tant qu'il n'y a qu'une implémentation.
 - Sécurité : clé publishable publique par conception, RLS ouverte voulue (voir README) ; non modifiée dans cet effort.
+
+- **Schéma de prod vérifié** (capture du dashboard Supabase) : `signups.avec_enfant` est `bool`, défaut `false`, non nullable, ni clé ni unique, pas de CHECK. La migration initiale utilise donc `avec_enfant boolean not null default false`.
