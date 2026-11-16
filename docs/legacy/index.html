@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<title>Permanences bénévoles</title>
+</head>
+<body>
+<!-- ============================================================
+  Connexion Supabase : les identifiants sont juste en dessous,
+  au tout début du <script> (SUPABASE_URL et SUPABASE_KEY).
+============================================================= -->
+<div id="app-root"></div>
+
+<style>
+  html, body{
+    margin:0;
+    padding:0;
+    width:100%;
+  }
+  :root{
+    --paper:#FAF9F5;
+    --ink:#1B2A33;
+    --ink-soft:#5B6B72;
+    --line:#E4E0D6;
+    --ok:#3F7D5C;
+    --ok-bg:#E7F1EA;
+    --warn:#C98A1F;
+    --warn-bg:#FBF0DC;
+    --danger:#B94A32;
+    --danger-bg:#FBEAE4;
+    --gold:#B8860B;
+    --card:#FFFFFF;
+  }
+  #app-root{
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color:var(--ink);
+    background:var(--paper);
+    min-height:100vh;
+    max-width:520px;
+    margin:0 auto;
+    padding:0 0 40px 0;
+    box-sizing:border-box;
+  }
+  #app-root *{box-sizing:border-box;}
+  .serif{ font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif; }
+
+  /* --- écran mot de passe --- */
+  .gate{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:32px 24px;
+    text-align:center;
+    gap:18px;
+  }
+  .gate h1{ font-size:1.5rem; margin:0; }
+  .gate p{ color:var(--ink-soft); margin:0; font-size:.92rem; }
+  .gate input{
+    width:100%;
+    max-width:260px;
+    padding:14px 16px;
+    border-radius:12px;
+    border:1.5px solid var(--line);
+    font-size:1rem;
+    text-align:center;
+    letter-spacing:2px;
+    background:var(--card);
+  }
+  .gate input:focus{ outline:2px solid var(--gold); border-color:var(--gold);}
+  .gate button, .btn-primary{
+    background:var(--ink);
+    color:#fff;
+    border:none;
+    padding:13px 22px;
+    border-radius:12px;
+    font-size:.95rem;
+    font-weight:600;
+    cursor:pointer;
+  }
+  .gate button:active, .btn-primary:active{ opacity:.85; }
+  .gate .error{ color:var(--danger); font-size:.85rem; min-height:1em; }
+
+  /* --- header --- */
+  header{
+    padding:22px 18px 14px 18px;
+    border-bottom:1px solid var(--line);
+    position:sticky; top:0; background:var(--paper); z-index:5;
+  }
+  header .eyebrow{
+    font-size:.72rem; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--gold); font-weight:700; margin-bottom:4px;
+  }
+  header h1{ margin:0 0 10px 0; font-size:1.35rem; }
+  .header-actions{ display:flex; gap:8px; }
+  .pill-btn{
+    flex:1;
+    background:var(--card);
+    border:1.5px solid var(--line);
+    border-radius:10px;
+    padding:9px 10px;
+    font-size:.82rem;
+    font-weight:600;
+    color:var(--ink);
+    cursor:pointer;
+    display:flex; align-items:center; justify-content:center; gap:6px;
+  }
+  .pill-btn:active{ background:var(--line); }
+  .pill-btn.copied{ background:var(--ok-bg); border-color:var(--ok); color:var(--ok); }
+
+  /* --- légende --- */
+  .legend{
+    display:flex; gap:14px; flex-wrap:wrap;
+    padding:12px 18px; font-size:.74rem; color:var(--ink-soft);
+  }
+  .legend span{ display:inline-flex; align-items:center; gap:5px; }
+  .dot{ width:9px; height:9px; border-radius:50%; display:inline-block; }
+
+  /* --- filtres --- */
+  .filters-toggle-wrap{ padding:8px 18px 0 18px; }
+  .filters-toggle{
+    background:var(--card); border:1.5px solid var(--line); color:var(--ink);
+    border-radius:99px; padding:8px 14px; font-size:.78rem; font-weight:700; cursor:pointer;
+  }
+  .filters-toggle.active{ background:var(--ink); border-color:var(--ink); color:#fff; }
+  .filters{
+    display:flex; gap:7px; flex-wrap:wrap; padding:10px 18px 4px 18px;
+  }
+  .filter-chip{
+    background:var(--card); border:1.5px solid var(--line); color:var(--ink-soft);
+    border-radius:99px; padding:7px 12px; font-size:.75rem; font-weight:600; cursor:pointer;
+  }
+  .filter-chip.active{ background:var(--ink); border-color:var(--ink); color:#fff; }
+  .past-toggle-wrap{ padding:6px 18px 2px 18px; }
+  .past-toggle{
+    width:100%; background:transparent; border:1px dashed var(--line); color:var(--ink-soft);
+    border-radius:9px; padding:8px; font-size:.76rem; font-weight:600; cursor:pointer;
+  }
+  .past-toggle.active{ border-color:var(--gold); color:var(--gold); background:#FBF3DE; }
+
+  /* --- ajout de permanence --- */
+  .add-wrap{ padding:8px 18px 4px 18px; }
+  .add-form{
+    background:var(--card);
+    border:1.5px dashed var(--line);
+    border-radius:14px;
+    padding:14px;
+    margin-top:8px;
+    display:flex; flex-direction:column; gap:10px;
+  }
+  .add-form label{ font-size:.78rem; color:var(--ink-soft); font-weight:600; }
+  .add-form input[type=date], .add-form input[type=text]{
+    padding:10px 12px; border-radius:9px; border:1.5px solid var(--line);
+    font-size:.95rem; width:100%; background:var(--paper);
+  }
+  .add-form .row{ display:flex; gap:8px; }
+  .add-form .row button{ flex:1; }
+  .btn-ghost{
+    background:transparent; border:1.5px solid var(--line); color:var(--ink-soft);
+    border-radius:9px; padding:10px; font-weight:600; font-size:.85rem; cursor:pointer;
+  }
+
+  /* --- liste --- */
+  .month-title{
+    padding:16px 18px 4px 18px;
+    font-size:.8rem; font-weight:700; text-transform:capitalize;
+    color:var(--ink-soft);
+  }
+  .list{ padding:6px 18px 0 18px; display:flex; flex-direction:column; gap:12px; }
+  .empty-state{
+    margin:30px 18px; text-align:center; color:var(--ink-soft); font-size:.9rem;
+  }
+  .voir-plus-wrap{ padding:6px 18px 4px 18px; }
+  .voir-plus-btn{
+    width:100%; padding:11px; border-radius:10px; border:1.5px solid var(--line);
+    background:var(--card); color:var(--ink); font-weight:700; font-size:.85rem; cursor:pointer;
+  }
+  .voir-plus-btn:active{ background:var(--line); }
+
+  .demo-banner{
+    background:var(--warn-bg); color:var(--warn); font-size:.74rem; font-weight:600;
+    padding:9px 18px; text-align:center; line-height:1.4;
+  }
+
+  .card{
+    background:var(--card);
+    border-radius:14px;
+    border:1px solid var(--line);
+    border-left:6px solid var(--danger);
+    overflow:hidden;
+  }
+  .card.ok{ border-left-color:var(--ok); }
+  .card.warn{ border-left-color:var(--warn); }
+
+  .card-top{
+    display:flex; justify-content:space-between; align-items:flex-start;
+    padding:12px 14px 8px 14px; gap:10px;
+  }
+  .card-date{ font-size:1rem; font-weight:700; }
+  .card-label{ font-size:.78rem; color:var(--ink-soft); }
+  .status-badge{
+    font-size:.68rem; font-weight:700; padding:4px 9px; border-radius:99px;
+    white-space:nowrap;
+  }
+  .status-badge.ok{ background:var(--ok-bg); color:var(--ok); }
+  .status-badge.warn{ background:var(--warn-bg); color:var(--warn); }
+  .status-badge.danger{ background:var(--danger-bg); color:var(--danger); }
+
+  .chips{ display:flex; flex-wrap:wrap; gap:7px; padding:0 14px 10px 14px; }
+  .chip{
+    display:flex; align-items:center; gap:6px;
+    background:var(--paper); border:1px solid var(--line);
+    border-radius:99px; padding:5px 6px 5px 12px; font-size:.85rem;
+  }
+  .chip.premiere{ border-color:var(--gold); background:#FBF3DE; }
+  .chip .star{ color:var(--gold); font-size:.8rem; }
+  .chip button{
+    border:none; background:var(--line); color:var(--ink-soft);
+    width:18px; height:18px; border-radius:50%; font-size:.7rem; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; line-height:1;
+  }
+
+  .binome-warn{
+    margin:0 14px 10px 14px; padding:8px 10px; background:var(--warn-bg);
+    color:var(--warn); font-size:.76rem; border-radius:9px; font-weight:600;
+  }
+
+  .card-actions{ padding:0 14px 12px 14px; }
+  .signup-toggle{
+    width:100%; padding:9px; border-radius:9px; border:1.5px solid var(--ink);
+    background:transparent; color:var(--ink); font-weight:700; font-size:.85rem; cursor:pointer;
+  }
+  .signup-toggle:active{ background:var(--ink); color:#fff; }
+
+  .signup-form{
+    margin-top:10px; display:flex; flex-direction:column; gap:9px;
+    background:var(--paper); border-radius:10px; padding:10px;
+  }
+  .signup-form input[type=text]{
+    padding:10px 12px; border-radius:8px; border:1.5px solid var(--line); font-size:.95rem;
+  }
+  .checkbox-row{ display:flex; align-items:center; gap:8px; font-size:.85rem; }
+  .checkbox-row input{ width:17px; height:17px; }
+  .signup-form .row{ display:flex; gap:8px; }
+  .signup-form .row button{ flex:1; }
+
+  .app-footer{
+    text-align:center; color:var(--ink-soft); font-size:.7rem; padding:22px 18px 0 18px;
+  }
+</style>
+
+<script>
+(function(){
+  // ---------------------------------------------------------
+  // Identifiants Supabase (clé "publishable", faite pour être publique
+  // tant que la RLS est activée sur les tables — voir les policies SQL)
+  var SUPABASE_URL = "https://zkpmhnckbfkugdacpizz.supabase.co";
+  var SUPABASE_KEY = "sb_publishable_xxxxxxxxxxxxxxxxxxxxxxxx";
+
+  var root = document.getElementById("app-root");
+  var state = {
+    data: { extraShifts: [], signups: {} },
+    openAddForm: false,
+    openSignupFor: null,
+    showPast: false,
+    showFilters: false,
+    filters: { valide:false, nonvalide:false, premiers:false },
+    visibleCount: 34
+  };
+
+  function uid(){ return Math.random().toString(36).slice(2,9); }
+
+  // ---------- dates ----------
+  function pad(n){ return n<10 ? "0"+n : ""+n; }
+  function toKey(d){ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+  function startOfToday(){ var d=new Date(); d.setHours(0,0,0,0); return d; }
+
+  // Le "Café des (futur·es) bébés" démarre ce vendredi-ci (inclus) et se répète ensuite chaque vendredi matin
+  var CAFE_BEBES_START = "2026-10-23";
+
+  function generateDefaultShifts(minFutureCount){
+    var out = [];
+    var today = startOfToday();
+
+    // créneaux passés : fenêtre fixe de 60 jours, uniquement utile
+    // quand "Afficher les anciennes permanences" est activé
+    var d = new Date(today); d.setDate(d.getDate()-60);
+    while (d < today){
+      var day = d.getDay();
+      var key = toKey(d);
+      if (day === 3){ out.push({ id: key, date: key, label: "Mercredi matin", auto:true }); }
+      if (day === 6){ out.push({ id: key, date: key, label: "Samedi matin", auto:true }); }
+      if (day === 5 && key >= CAFE_BEBES_START){ out.push({ id: key, date: key, label: "Café des (futur·es) bébés", auto:true }); }
+      d.setDate(d.getDate()+1);
+    }
+
+    // créneaux futurs : générés jusqu'à en avoir assez pour couvrir
+    // ce qu'on doit afficher (grandit avec "Voir plus", pas de plafond fixe)
+    var cursor = new Date(today);
+    var futureCount = 0;
+    var safety = 0;
+    while (futureCount < minFutureCount && safety < 20000){
+      var cday = cursor.getDay();
+      var ckey = toKey(cursor);
+      if (cday === 3){ out.push({ id: ckey, date: ckey, label: "Mercredi matin", auto:true }); futureCount++; }
+      if (cday === 6){ out.push({ id: ckey, date: ckey, label: "Samedi matin", auto:true }); futureCount++; }
+      if (cday === 5 && ckey >= CAFE_BEBES_START){ out.push({ id: ckey, date: ckey, label: "Café des (futur·es) bébés", auto:true }); futureCount++; }
+      cursor.setDate(cursor.getDate()+1);
+      safety++;
+    }
+    return out;
+  }
+
+  function formatDate(dateStr){
+    var d = new Date(dateStr + "T00:00:00");
+    var s = new Intl.DateTimeFormat('fr-FR', { weekday:'short', day:'numeric', month:'short' }).format(d);
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+  function monthLabel(dateStr){
+    var d = new Date(dateStr + "T00:00:00");
+    var s = new Intl.DateTimeFormat('fr-FR', { month:'long', year:'numeric' }).format(d);
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+
+  // ---------- Supabase (REST / PostgREST) ----------
+  function sbHeaders(){
+    return {
+      "apikey": SUPABASE_KEY,
+      "Authorization": "Bearer " + SUPABASE_KEY,
+      "Content-Type": "application/json"
+    };
+  }
+  async function sbGet(table){
+    var res = await fetch(SUPABASE_URL + "/rest/v1/" + table + "?select=*", { headers: sbHeaders() });
+    if (!res.ok) throw new Error("Lecture impossible : " + table);
+    return await res.json();
+  }
+  async function sbInsert(table, row){
+    var res = await fetch(SUPABASE_URL + "/rest/v1/" + table, {
+      method: "POST",
+      headers: Object.assign({}, sbHeaders(), { "Prefer": "return=representation" }),
+      body: JSON.stringify(row)
+    });
+    if (!res.ok) throw new Error("Ajout impossible : " + table);
+    var data = await res.json();
+    return data[0];
+  }
+  async function sbDelete(table, id){
+    var res = await fetch(SUPABASE_URL + "/rest/v1/" + table + "?id=eq." + encodeURIComponent(id), {
+      method: "DELETE",
+      headers: sbHeaders()
+    });
+    if (!res.ok) throw new Error("Suppression impossible : " + table);
+  }
+
+  var mockMode = false; // passe à true automatiquement si Supabase est injoignable (ex: aperçu Claude)
+
+  function seedMockData(){
+    var upcoming = generateDefaultShifts(10).filter(function(s){ return s.date >= toKey(startOfToday()); });
+    var signups = {};
+    if (upcoming[0]) signups[upcoming[0].id] = [
+      { id:"demo1", prenom:"Alice", premiere:false, avecEnfant:true },
+      { id:"demo2", prenom:"Bruno", premiere:true, avecEnfant:false }
+    ]; // exemple : ouverture validée
+    if (upcoming[1]) signups[upcoming[1].id] = [
+      { id:"demo3", prenom:"Chloé", premiere:false }
+    ]; // exemple : un seul inscrit
+    if (upcoming[3]) signups[upcoming[3].id] = [
+      { id:"demo4", prenom:"Dan", premiere:true },
+      { id:"demo5", prenom:"Eva", premiere:true }
+    ]; // exemple : deux premières permanences, binôme requis
+    return { extraShifts: [], signups: signups };
+  }
+
+  async function crudInsert(table, row){
+    if (mockMode){ return Object.assign({ id: "demo-" + uid() }, row); }
+    return await sbInsert(table, row);
+  }
+  async function crudDelete(table, id){
+    if (mockMode){ return; }
+    return await sbDelete(table, id);
+  }
+
+  async function loadData(){
+    try{
+      var extraRaw = await sbGet("extra_shifts");
+      var signupsRaw = await sbGet("signups");
+      var signups = {};
+      signupsRaw.forEach(function(row){
+        if (!signups[row.shift_id]) signups[row.shift_id] = [];
+        signups[row.shift_id].push({ id: row.id, prenom: row.prenom, premiere: row.premiere, avecEnfant: !!row.avec_enfant });
+      });
+      var extraShifts = extraRaw.map(function(row){ return { id: row.id, date: row.date, label: row.label }; });
+      return { extraShifts: extraShifts, signups: signups };
+    }catch(e){
+      console.warn("Supabase injoignable, passage en mode démo :", e.message);
+      mockMode = true;
+      return seedMockData();
+    }
+  }
+
+  // ---------- render ----------
+  function render(){ renderApp(); }
+
+  function allShifts(){
+    var defaults = generateDefaultShifts(state.visibleCount + 10);
+    var extra = (state.data.extraShifts||[]).map(function(s){ return { id:s.id, date:s.date, label:s.label, auto:false }; });
+    var combined = defaults.concat(extra);
+    var today = toKey(startOfToday());
+    if (!state.showPast){
+      combined = combined.filter(function(s){ return s.date >= today; });
+    }
+    combined.sort(function(a,b){ return a.date === b.date ? 0 : (a.date < b.date ? -1 : 1); });
+    return combined;
+  }
+
+  function shiftStatus(shift){
+    var list = (state.data.signups[shift.id] || []);
+    var count = list.length;
+    var hasFirstTimer = list.some(function(p){ return p.premiere; });
+    var hasExperienced = list.some(function(p){ return !p.premiere; });
+    var isValidated = count >= 2 && hasExperienced;
+    return { count:count, hasFirstTimer:hasFirstTimer, hasExperienced:hasExperienced, isValidated:isValidated };
+  }
+
+  function activeFilterCount(){
+    var f = state.filters;
+    return (f.valide?1:0) + (f.nonvalide?1:0) + (f.premiers?1:0);
+  }
+
+  function matchesFilters(shift){
+    var f = state.filters;
+    var s = shiftStatus(shift);
+    if (f.valide && !s.isValidated) return false;
+    if (f.nonvalide && s.isValidated) return false;
+    if (f.premiers && !s.hasFirstTimer) return false;
+    return true;
+  }
+
+  function renderApp(){
+    // "Voir plus" agrandit simplement la fenêtre de recherche vers l'avenir
+    // (state.visibleCount) : pas de plafond, on peut toujours en chercher plus loin
+    var shifts = allShifts().filter(matchesFilters);
+    var hasMore = true; // toujours possible d'aller chercher plus loin dans le temps
+    var html = '';
+    if (mockMode){
+      html += '<div class="demo-banner">🧪 Aperçu visuel — mode démo (pas connecté à Supabase). Rien n\'est vraiment sauvegardé ici, à tester en vrai une fois hébergé hors de Claude.</div>';
+    }
+    html += '<header>';
+    html += '  <div class="eyebrow">Bénévoles</div>';
+    html += '  <h1 class="serif">Les permanences</h1>';
+    html += '  <div class="header-actions">';
+    html += '    <button class="pill-btn" id="copy-link-btn">🔗 Copier le lien</button>';
+    html += '    <button class="pill-btn" id="add-shift-btn">＋ Ajouter une date</button>';
+    html += '  </div>';
+    html += '</header>';
+
+    html += '<div class="legend">';
+    html += '  <span><span class="dot" style="background:var(--ok)"></span>Ouverture validée (2+, dont 1 confirmé·e)</span>';
+    html += '  <span><span class="dot" style="background:var(--warn)"></span>Il manque du monde</span>';
+    html += '  <span><span class="dot" style="background:var(--danger)"></span>Aucun·e inscrit·e</span>';
+    html += '  <span>🌱 Novice</span>';
+    html += '</div>';
+
+    html += '<div class="filters-toggle-wrap"><button class="filters-toggle' + (state.showFilters?' active':'') + '" id="toggle-filters">🔍 ' + (state.showFilters ? 'Masquer les filtres' : 'Filtrer') + (activeFilterCount() > 0 ? ' (' + activeFilterCount() + ')' : '') + '</button></div>';
+    if (state.showFilters){
+      html += '<div class="filters">';
+      html += '  <button class="filter-chip' + (state.filters.valide?' active':'') + '" data-filter="valide">Validée</button>';
+      html += '  <button class="filter-chip' + (state.filters.nonvalide?' active':'') + '" data-filter="nonvalide">Non validée</button>';
+      html += '  <button class="filter-chip' + (state.filters.premiers?' active':'') + '" data-filter="premiers">Novice</button>';
+      html += '</div>';
+    }
+    html += '<div class="past-toggle-wrap"><button class="past-toggle' + (state.showPast?' active':'') + '" id="toggle-past">' + (state.showPast ? '✓ Anciennes permanences affichées' : 'Afficher les anciennes permanences') + '</button></div>';
+
+    html += '<div class="add-wrap">';
+    if (state.openAddForm){
+      html += '<div class="add-form">';
+      html += '  <div><label>Date</label><input type="date" id="new-date"/></div>';
+      html += '  <div><label>Intitulé (ex: Vendredi soir)</label><input type="text" id="new-label" placeholder="Permanence"/></div>';
+      html += '  <div class="row"><button class="btn-ghost" id="cancel-add">Annuler</button><button class="btn-primary" id="confirm-add" style="flex:1">Ajouter</button></div>';
+      html += '</div>';
+    }
+    html += '</div>';
+
+    if (shifts.length === 0){
+      var anyFilterActive = activeFilterCount() > 0;
+      html += '<div class="empty-state">' + (anyFilterActive ? 'Aucune permanence ne correspond à ces filtres.' : 'Aucune permanence à venir. Ajoutez-en une !') + '</div>';
+    }
+
+    var lastMonth = null;
+    shifts.forEach(function(shift){
+      var mLabel = monthLabel(shift.date);
+      if (mLabel !== lastMonth){
+        html += '<div class="month-title">' + mLabel + '</div><div class="list">';
+        lastMonth = mLabel;
+      }
+      html += renderCard(shift);
+      var isLastOfMonth = (shifts.indexOf(shift) === shifts.length-1) || monthLabel(shifts[shifts.indexOf(shift)+1].date) !== mLabel;
+      if (isLastOfMonth){ html += '</div>'; }
+    });
+
+    if (hasMore){
+      html += '<div class="voir-plus-wrap"><button class="voir-plus-btn" id="voir-plus-btn">Voir plus</button></div>';
+    }
+
+    html += '<div class="app-footer">Fait avec soin pour l\'équipe de bénévoles 🌿</div>';
+
+    root.innerHTML = html;
+    attachAppHandlers(shifts);
+  }
+
+  function renderCard(shift){
+    var list = (state.data.signups[shift.id] || []);
+    var count = list.length;
+    var hasExperienced = list.some(function(p){ return !p.premiere; });
+    var hasFirstTimer = list.some(function(p){ return p.premiere; });
+    var isValidated = count >= 2 && hasExperienced;
+    var needsBinome = hasFirstTimer && !hasExperienced;
+
+    var statusClass = isValidated ? 'ok' : (count === 0 ? 'danger' : 'warn');
+    var statusText = isValidated ? 'Ouverture validée' :
+      (count === 0 ? 'Aucun·e inscrit·e' :
+      (count === 1 ? '1 personne — il en manque' : 'Il faut un·e confirmé·e'));
+
+    var html = '<div class="card ' + statusClass + '">';
+    html += '  <div class="card-top">';
+    html += '    <div><div class="card-date">' + formatDate(shift.date) + '</div><div class="card-label">' + shift.label + '</div></div>';
+    html += '    <div class="status-badge ' + statusClass + '">' + statusText + '</div>';
+    html += '  </div>';
+
+    if (count > 0){
+      html += '<div class="chips">';
+      list.forEach(function(p){
+        html += '<div class="chip' + (p.premiere ? ' premiere' : '') + '">';
+        html += (p.premiere ? '<span class="star" title="Novice">🌱</span>' : '');
+        html += (p.avecEnfant ? '<span class="family" title="Vient avec enfant(s)">👶</span>' : '');
+        html += '<span>' + escapeHtml(p.prenom) + '</span>';
+        html += '<button data-remove-shift="' + shift.id + '" data-remove-person="' + p.id + '">×</button>';
+        html += '</div>';
+      });
+      html += '</div>';
+    }
+
+    if (needsBinome){
+      html += '<div class="binome-warn">⚠️ Il faut au moins un·e bénévole confirmé·e avec un·e novice.</div>';
+    }
+
+    html += '<div class="card-actions">';
+    if (state.openSignupFor === shift.id){
+      html += '<div class="signup-form">';
+      html += '  <input type="text" id="signup-name" placeholder="Prénom" />';
+      html += '  <label class="checkbox-row"><input type="checkbox" id="signup-first"/> Je débute</label>';
+      html += '  <label class="checkbox-row"><input type="checkbox" id="signup-family"/> Je suis avec enfant(s)</label>';
+      html += '  <div class="row"><button class="btn-ghost" data-cancel-signup>Annuler</button><button class="btn-primary" data-confirm-signup="' + shift.id + '" style="flex:1">S\'inscrire</button></div>';
+      html += '</div>';
+    } else {
+      html += '<button class="signup-toggle" data-open-signup="' + shift.id + '">S\'inscrire à cette permanence</button>';
+    }
+    html += '</div>';
+
+    html += '</div>';
+    return html;
+  }
+
+  function escapeHtml(s){
+    return (s||"").replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+
+  function attachAppHandlers(shifts){
+    var copyBtn = document.getElementById("copy-link-btn");
+    if (copyBtn){
+      copyBtn.addEventListener("click", function(){
+        navigator.clipboard.writeText(window.location.href).then(function(){
+          copyBtn.classList.add("copied");
+          copyBtn.textContent = "✓ Lien copié";
+          setTimeout(function(){
+            copyBtn.classList.remove("copied");
+            copyBtn.textContent = "🔗 Copier le lien";
+          }, 1800);
+        }).catch(function(){});
+      });
+    }
+
+    var filtersToggle = document.getElementById("toggle-filters");
+    if (filtersToggle){
+      filtersToggle.addEventListener("click", function(){
+        state.showFilters = !state.showFilters;
+        render();
+      });
+    }
+
+    root.querySelectorAll("[data-filter]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var key = btn.getAttribute("data-filter");
+        state.filters[key] = !state.filters[key];
+        state.visibleCount = 34;
+        render();
+      });
+    });
+
+    var voirPlusBtn = document.getElementById("voir-plus-btn");
+    if (voirPlusBtn){
+      voirPlusBtn.addEventListener("click", function(){
+        state.visibleCount += 5;
+        render();
+      });
+    }
+
+    var pastToggle = document.getElementById("toggle-past");
+    if (pastToggle){
+      pastToggle.addEventListener("click", function(){
+        state.showPast = !state.showPast;
+        state.visibleCount = 34;
+        render();
+      });
+    }
+
+    var addBtn = document.getElementById("add-shift-btn");
+    if (addBtn){
+      addBtn.addEventListener("click", function(){
+        state.openAddForm = !state.openAddForm;
+        render();
+      });
+    }
+
+    var cancelAdd = document.getElementById("cancel-add");
+    if (cancelAdd){ cancelAdd.addEventListener("click", function(){ state.openAddForm = false; render(); }); }
+
+    var confirmAdd = document.getElementById("confirm-add");
+    if (confirmAdd){
+      confirmAdd.addEventListener("click", async function(){
+        var dateVal = document.getElementById("new-date").value;
+        var labelVal = document.getElementById("new-label").value.trim() || "Permanence";
+        if (!dateVal){ return; }
+        var newId = dateVal + "-" + uid();
+        confirmAdd.disabled = true;
+        try{
+          await crudInsert("extra_shifts", { id: newId, date: dateVal, label: labelVal });
+          state.data.extraShifts.push({ id: newId, date: dateVal, label: labelVal });
+          state.openAddForm = false;
+        }catch(e){ alert("L'ajout a échoué, vérifiez la connexion et réessayez."); }
+        render();
+      });
+    }
+
+    root.querySelectorAll("[data-open-signup]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        state.openSignupFor = btn.getAttribute("data-open-signup");
+        render();
+      });
+    });
+    root.querySelectorAll("[data-cancel-signup]").forEach(function(btn){
+      btn.addEventListener("click", function(){ state.openSignupFor = null; render(); });
+    });
+    root.querySelectorAll("[data-confirm-signup]").forEach(function(btn){
+      btn.addEventListener("click", async function(){
+        var shiftId = btn.getAttribute("data-confirm-signup");
+        var nameInput = document.getElementById("signup-name");
+        var firstInput = document.getElementById("signup-first");
+        var familyInput = document.getElementById("signup-family");
+        var name = nameInput.value.trim();
+        if (!name){ nameInput.focus(); return; }
+        btn.disabled = true;
+        try{
+          var inserted = await crudInsert("signups", { shift_id: shiftId, prenom: name, premiere: !!firstInput.checked, avec_enfant: !!familyInput.checked });
+          if (!state.data.signups[shiftId]) state.data.signups[shiftId] = [];
+          state.data.signups[shiftId].push({ id: inserted.id, prenom: name, premiere: !!firstInput.checked, avecEnfant: !!familyInput.checked });
+          state.openSignupFor = null;
+        }catch(e){ alert("L'inscription a échoué, vérifiez la connexion et réessayez."); }
+        render();
+      });
+    });
+    root.querySelectorAll("[data-remove-person]").forEach(function(btn){
+      btn.addEventListener("click", async function(){
+        var shiftId = btn.getAttribute("data-remove-shift");
+        var personId = btn.getAttribute("data-remove-person");
+        if (!confirm("Retirer cette inscription ?")) return;
+        try{
+          await crudDelete("signups", personId);
+          state.data.signups[shiftId] = (state.data.signups[shiftId]||[]).filter(function(p){ return p.id !== personId; });
+        }catch(e){ alert("La suppression a échoué, vérifiez la connexion et réessayez."); }
+        render();
+      });
+    });
+  }
+
+  async function init(){
+    root.innerHTML = '<div class="gate"><p>Chargement…</p></div>';
+    state.data = await loadData();
+    render();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
