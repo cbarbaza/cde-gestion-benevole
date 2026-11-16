@@ -21,6 +21,10 @@ Appli web mobile d'inscription de bénévoles aux permanences du Café des enfan
 - Règle de validation (`shiftStatus`) : validée = au moins 2 inscrits dont au moins 1 non-novice (`premiere` = « Je débute »). Deux novices seuls ne valident pas.
 - Rendu : `renderApp()` reconstruit le DOM depuis l'objet `state` (filtres, `visibleCount` pour « Voir plus », affichage des passés).
 
+## Idées
+
+Idée d'évolution ou travail hors périmètre : l'ajouter à `docs/ideas.md`, ne pas l'implémenter ni créer de ticket.
+
 ## README
 
 @README.md
