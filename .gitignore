@@ -1,0 +1,12 @@
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
+*.swp
+.env
+node_modules/
+*.iml
+*.iws
+*.ipr
+out/
