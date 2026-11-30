@@ -5,6 +5,7 @@ Thumbs.db
 *.log
 *.swp
 .env
+.env.local
 node_modules/
 *.iml
 *.iws
@@ -12,3 +13,10 @@ node_modules/
 out/
 
 .escouade/
+
+dist
+dist-ssr
+coverage
+*.tsbuildinfo
+.eslintcache
+*.timestamp-*-*.mjs

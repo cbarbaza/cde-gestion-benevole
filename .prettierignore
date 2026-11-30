@@ -1,0 +1,8 @@
+dist
+coverage
+supabase
+docs
+.scratch
+.escouade
+*.md
+package-lock.json
