@@ -1,6 +1,6 @@
-// Fige la sortie de l'ANCIEN generateDefaultShifts (docs/legacy/index.html) pour quelques
-// dates de référence. Le test src/domain/shifts.test.ts doit la reproduire à l'identique.
-// Usage : node docs/tools/golden-shifts.mjs
+// Freezes the output of the OLD generateDefaultShifts (docs/legacy/index.html) for a few
+// reference dates. src/domain/shifts.test.ts must reproduce it exactly.
+// Usage: node docs/tools/golden-shifts.mjs
 import { readFileSync, writeFileSync } from 'node:fs'
 import vm from 'node:vm'
 
@@ -14,7 +14,7 @@ const MIN_FUTURE_COUNT = 44
 
 const cases = REFERENCE_DATES.map(([y, m, d]) => {
   const now = new Date(y, m - 1, d, 15, 30)
-  // `new Date()` sans argument renvoie la date de référence, comme `startOfToday()` l'attend.
+  // `new Date()` with no argument returns the reference date, as `startOfToday()` expects.
   class FakeDate extends Date {
     constructor(...args) {
       super(...(args.length ? args : [now]))

@@ -1,7 +1,7 @@
 {
   "extends": "./tsconfig.app.json",
 
-  // Tests colocalisés : src/**/*.test.ts (exclus de tsconfig.app.json).
+  // Tests live next to the code: src/**/*.test.ts (excluded from tsconfig.app.json).
   // Application code imported in tests is automatically included via module resolution.
   "include": ["src/**/*.test.ts", "env.d.ts"],
   "exclude": [],

@@ -18,8 +18,8 @@ function shiftsOn(day: Date, recurrences: Recurrence[]): Shift[] {
 }
 
 /**
- * Permanences récurrentes : les 60 jours passés (aujourd'hui exclu), puis le futur
- * (aujourd'hui inclus) jusqu'à en avoir `minFutureCount`. `today` doit être à minuit.
+ * Recurring shifts: the 60 past days (today excluded), then the future (today included)
+ * until there are `minFutureCount` of them. `today` must be at midnight.
  */
 export function generateDefaultShifts(
   today: Date,
@@ -46,7 +46,7 @@ export function generateDefaultShifts(
   return out
 }
 
-/** Récurrentes + ajoutées à la main, triées par date ; le passé est masqué sauf `showPast`. */
+/** Recurring + hand-added shifts, sorted by date; past ones are hidden unless `showPast`. */
 export function mergeShifts(
   defaults: Shift[],
   extra: Omit<Shift, 'auto'>[],
@@ -72,7 +72,7 @@ export function shiftStatus(signups: Signup[]): ShiftStatus {
   }
 }
 
-/** Les filtres actifs se combinent en ET. */
+/** Active filters combine with AND. */
 export function matchesFilters(status: ShiftStatus, filters: Filters): boolean {
   if (filters.valid && !status.isValidated) return false
   if (filters.notValid && status.isValidated) return false

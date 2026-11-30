@@ -4,7 +4,7 @@ import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 
 export default defineConfig({
-  base: './', // un build valable à la racine d'un domaine comme en sous-dossier
+  base: './', // one build works at a domain root or in a sub-folder
   plugins: [vue()],
   resolve: {
     alias: {

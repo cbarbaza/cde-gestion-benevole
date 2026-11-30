@@ -1,6 +1,6 @@
 const pad = (n: number) => String(n).padStart(2, '0')
 
-/** Date locale → YYYY-MM-DD. */
+/** Local date → YYYY-MM-DD. */
 export const toKey = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)

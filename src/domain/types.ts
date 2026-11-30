@@ -1,4 +1,4 @@
-/** Une permanence : récurrente (calculée, `auto`) ou ajoutée à la main. `id` = date YYYY-MM-DD pour une récurrente. */
+/** A permanence: recurring (computed, `auto`) or added by hand. A recurring one has its date (YYYY-MM-DD) as `id`. */
 export interface Shift {
   id: string
   date: string
@@ -17,9 +17,9 @@ export interface ShiftStatus {
   count: number
   hasNovice: boolean
   hasConfirmed: boolean
-  /** Validée : au moins 2 inscrits dont au moins 1 confirmé·e. */
+  /** Validated: at least 2 signups, at least 1 of them confirmed (not a novice). */
   isValidated: boolean
-  /** Des novices sans aucun·e confirmé·e. */
+  /** Has novices but no confirmed volunteer to pair them with. */
   needsBinome: boolean
 }
 
@@ -29,10 +29,10 @@ export interface Filters {
   novice: boolean
 }
 
-/** Règle de récurrence hebdomadaire ; `weekday` suit `Date.getDay()` (0 = dimanche). */
+/** Weekly recurrence rule; `weekday` follows `Date.getDay()` (0 = Sunday). */
 export interface Recurrence {
   weekday: number
   label: string
-  /** Première date incluse, YYYY-MM-DD. */
+  /** First date included, YYYY-MM-DD. */
   startDate?: string
 }
