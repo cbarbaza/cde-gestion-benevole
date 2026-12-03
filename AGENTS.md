@@ -4,22 +4,26 @@ Guidance for AI coding agents (Claude Code, Codex, Gemini, Cursor…) working in
 
 ## Projet
 
-Appli web mobile d'inscription de bénévoles aux permanences du Café des enfants. Tout tient dans un seul fichier, `index.html` (HTML + CSS + JS vanilla). Pas de build, pas de dépendances, pas de tests, pas de linter. Interface et libellés en français. (Le README parle de `permanences.html` : c'est l'ancien nom, le fichier est `index.html`.)
+Appli web mobile d'inscription de bénévoles aux permanences du Café des enfants. Vue 3 (`<script setup>`) + Vite + TypeScript strict + `vue-router` (hash) + `@supabase/supabase-js`. Pas de Pinia, pas de Tailwind ni de lib de composants. Interface et libellés en français. L'ancienne version mono-fichier (`index.html` vanilla) est conservée dans `docs/legacy/` : c'est la référence de la recette, ne pas l'ouvrir telle quelle (elle écrit dans la base de production).
 
 ## Lancer / déployer
 
-- Ouvrir `index.html` dans un navigateur, ou `python3 -m http.server`.
-- Déploiement : fichier statique, glissé sur Netlify Drop (ou tout hébergeur statique).
-- Si Supabase est injoignable, l'appli passe seule en **mode démo** (`mockMode`, données factices via `seedMockData()` + bandeau orange). Pratique pour tester l'UI hors ligne ; les écritures ne sont alors pas persistées.
+- Local : voir le README (Docker + `make db-start`, `.env.local`, `make dev`). Commandes dans le `Makefile` ; `make check` = lint + format + typecheck + tests.
+- Déploiement : `make build` (lit `.env.production`), puis dépôt de `dist/` sur Netlify. Pas de CI.
+- Jamais de commande Supabase CLI sur la production (`--remote`, `link`, `db push`). `make db-reset` ne vise que la base locale.
+- Si Supabase est injoignable, la liste est remplacée par un message d'erreur (le mode démo de l'ancienne version a été supprimé).
 
 ## Architecture
 
-- Un seul `<script>` à la fin de `index.html` ; les identifiants Supabase (`SUPABASE_URL`, clé publishable) sont en haut. Sécurité = RLS ouverte par conception (voir README, schéma SQL des tables).
-- Accès données : `sbGet/sbInsert/sbDelete` (fetch PostgREST) enveloppés par `crudInsert/crudDelete` qui court-circuitent en `mockMode`.
-- Tables : `extra_shifts` (créneaux ajoutés à la main) et `signups` (`shift_id`, `prenom`, `premiere`, et `avec_enfant` — colonne utilisée par le code mais absente du SQL du README).
-- **Les créneaux récurrents ne sont pas stockés** : `generateDefaultShifts()` les calcule à chaque chargement (mercredi matin, samedi matin, et vendredi « Café des (futur·es) bébés » à partir de `CAFE_BEBES_START`). Leur `id` est la date `YYYY-MM-DD`, qui sert de `shift_id` dans `signups`. `allShifts()` fusionne récurrents + `extra_shifts`.
-- Règle de validation (`shiftStatus`) : validée = au moins 2 inscrits dont au moins 1 non-novice (`premiere` = « Je débute »). Deux novices seuls ne valident pas.
-- Rendu : `renderApp()` reconstruit le DOM depuis l'objet `state` (filtres, `visibleCount` pour « Voir plus », affichage des passés).
+- `src/domain/` : règles métier en TypeScript pur (types, dates, `shifts.ts`). « Aujourd'hui » est toujours un paramètre. Seul dossier testé (Vitest, tests colocalisés `*.test.ts`).
+- `src/api/` : `supabase.ts` (client) et `shiftsRepo.ts`, **seul module qui connaît les colonnes** (`prenom`→`firstName`, `premiere`→`isNovice`, `avec_enfant`→`withChild`).
+- `src/composables/useShifts.ts` : état partagé au niveau du module, seul appelant de `shiftsRepo`. Les écritures laissent remonter les erreurs ; les composants affichent `alert`/`confirm`.
+- `src/views/PermanencesView.vue` (page unique, route `/`) : filtres, « Voir plus », anciennes permanences. `src/components/` : composants d'affichage, CSS `scoped` ; variables et conteneur 520 px dans `src/styles/global.css`.
+- Ajouter une page = une route + une vue (+ un `<nav>` dans `App.vue` à ce moment-là).
+- Schéma dans `supabase/migrations/`, aligné sur la prod. Sécurité = RLS ouverte par conception (aucune clé `secret`/`service_role` dans le repo).
+- Tables : `extra_shifts` (permanences ajoutées à la main) et `signups` (`shift_id`, `prenom`, `premiere`, `avec_enfant`).
+- **Les permanences récurrentes ne sont pas stockées** : `generateDefaultShifts()` les calcule à chaque chargement à partir de `RECURRENCES` (mercredi matin, samedi matin, vendredi « Café des (futur·es) bébés » dès `2026-10-23`). Leur `id` est la date `YYYY-MM-DD`, qui sert de `shift_id` dans `signups`. Une permanence ajoutée à la main a un `id` `date-xxxxxxxx` : deux cartes le même jour ont donc des inscrits séparés.
+- Règle de validation (`shiftStatus`) : validée = au moins 2 inscrits dont au moins 1 confirmé·e (non novice, `premiere` = « Je débute »). Deux novices seuls ne valident pas.
 
 ## Conventions de code
 
@@ -28,7 +32,7 @@ Appli web mobile d'inscription de bénévoles aux permanences du Café des enfan
 
 ## Idées
 
-Idée d'évolution ou travail hors périmètre : l'ajouter à `docs/ideas.md`, ne pas l'implémenter ni créer de ticket.
+Idée d'évolution ou travail hors périmètre : l'ajouter à `docs/ideas.md`, ne pas l'implémenter ni créer de ticket. Les bugs repérés y ont une section dédiée.
 
 ## README
 
