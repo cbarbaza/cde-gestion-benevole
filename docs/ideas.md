@@ -10,3 +10,7 @@ Liste unique des idées pas encore planifiées. Une idée = un titre, une ligne 
 - **Page « procédure publique »** pour les bénévoles : contenu statique d'abord ; éditable en ligne ? à décider. Bloqué par : besoin d'édition non exprimé.
 - **Zone privée** (Supabase Auth, compte unique créé à la main) : contenu à définir (voir les inscrits, supprimer, créer des créneaux, exporter ?). Touche la RLS, aujourd'hui ouverte. Bloqué par : besoin trop flou.
 - **Menu à onglets** : inscription / procédure / privé. Bloqué par : au moins une 2e page. L'ossature (routeur, `views/`) est prévue par la carte `refonte-vue`.
+
+## Bugs identifiés
+
+- **Deux permanences récurrentes le même jour partagent leurs inscriptions** : l'`id` d'une récurrente est sa date (`YYYY-MM-DD`), donc deux récurrences sur le même jour (ex. samedi matin + samedi après-midi) ont le même `shift_id`. Leurs inscrits se mélangent et le statut « validée » se calcule sur la somme. Pas atteignable aujourd'hui (une récurrence par jour de semaine) mais `RECURRENCES` l'accepterait sans erreur. Piste : un `id` qui inclut la récurrence (`2026-12-05-matin`) ; casse la correspondance avec les `shift_id` déjà en base.
