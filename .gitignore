@@ -20,3 +20,4 @@ coverage
 *.tsbuildinfo
 .eslintcache
 *.timestamp-*-*.mjs
+.env.production
