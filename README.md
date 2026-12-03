@@ -1,104 +1,76 @@
-# Permanences — Volunteer Shift Sign-up App
- 
-A single-file, mobile-first web app for managing volunteer sign-ups for recurring shifts ("permanences"). No build step, no framework — one `permanences.html` file, backed by a free Supabase database.
- 
-## Features
- 
-- **Auto-generated shifts**: Wednesday and Saturday mornings are generated automatically, indefinitely into the future (no hardcoded end date).
-- **Manual shifts**: add a one-off shift on any date via "＋ Ajouter une date" (date + custom label).
-- **Sign-up form**: volunteers sign up with just a first name and a checkbox marking it as their first-ever shift.
-- **Status at a glance** (color-coded):
-  - 🟢 **Ouverture validée** (validated) — 2+ volunteers signed up, **including at least one non-novice**. Two novices signing up together does not validate the shift.
-  - 🟠 **Non validée** (not validated) — 0 or 1 volunteer, or 2+ volunteers but all novices
-  - 🌱 badge — marks a **novice** volunteer (checked via the "Je débute" / "I'm still learning" box at sign-up — also meant for someone who isn't strictly on their first-ever shift but still wants an experienced partner)
-  - ⚠️ warning banner — shown when a shift has only novices, with no confirmed volunteer paired with them
-- **Filters** (collapsed by default, combine with AND logic): Validée / Non validée / Novice.
-- **Past shifts hidden by default**, with a toggle to reveal them.
-- **"Voir plus"**: loads 5 further shifts into the future on each click — unlimited, no cap.
-- **Copy link** button to quickly share the app URL.
-- **Demo mode**: if the app can't reach Supabase (e.g. when previewed inside Claude, which blocks outgoing network calls), it automatically falls back to local example data with an orange banner, so the UI can still be tested visually. No setup needed for this — it's automatic.
-- **No login for volunteers**: the app is fully public once deployed outside Claude — anyone with the link can view and sign up.
-## How it works / tech stack
- 
-- Plain HTML + vanilla JavaScript, no build tools, no dependencies.
-- Data is stored in [Supabase](https://supabase.com) (free tier), accessed directly from the browser via its REST API (PostgREST), using the public **publishable key** (safe to expose client-side because Row Level Security is enabled).
-- Two tables:
-  - `extra_shifts` — manually added shifts (id, date, label)
-  - `signups` — volunteer sign-ups (id, shift_id, prenom, premiere)
-- The recurring Wednesday/Saturday shifts are **not stored** — they're computed on the fly in JavaScript on every page load.
-## Setup
- 
-### 1. Create a Supabase project
- 
-Create a free account and project at [supabase.com](https://supabase.com). You can put it in its own organization if you'd like to keep it separate from other projects — organizations can be created freely and projects can be transferred between them later from the project's General settings.
- 
-### 2. Create the tables
- 
-In Supabase, go to **SQL Editor → New query**, paste and run:
- 
-```sql
-create table extra_shifts (
-  id text primary key,
-  date date not null,
-  label text not null,
-  created_at timestamptz default now()
-);
- 
-create table signups (
-  id uuid primary key default gen_random_uuid(),
-  shift_id text not null,
-  prenom text not null,
-  premiere boolean not null default false,
-  created_at timestamptz default now()
-);
- 
-alter table extra_shifts enable row level security;
-alter table signups enable row level security;
- 
-create policy "public read extra_shifts" on extra_shifts for select using (true);
-create policy "public write extra_shifts" on extra_shifts for insert with check (true);
-create policy "public delete extra_shifts" on extra_shifts for delete using (true);
- 
-create policy "public read signups" on signups for select using (true);
-create policy "public write signups" on signups for insert with check (true);
-create policy "public delete signups" on signups for delete using (true);
+# Permanences
+
+Appli web mobile d'inscription des bénévoles aux permanences du Café des enfants. Vue 3 + Vite + TypeScript, données dans Supabase. Vocabulaire métier : [`GLOSSARY.md`](GLOSSARY.md).
+
+> L'ancienne version (un seul `index.html` en JS vanilla) et son README sont conservés dans [`docs/legacy/`](docs/legacy/). Elle sert de référence pour la recette ([`docs/recette.md`](docs/recette.md)).
+
+## Prérequis
+
+- **Node** `^22.18` ou `>=24.12`, avec npm.
+- **Docker** (la base locale tourne dans des conteneurs gérés par la CLI Supabase).
+- `make`.
+
+## Lancer en local
+
+```bash
+make install     # dépendances npm (dont la CLI Supabase)
+make db-start    # base locale + API (1er lancement lent : téléchargement des images Docker)
 ```
- 
-> These policies allow anyone with the app link to read/write. That's intentional — there's no real authentication layer here, just an open sign-up sheet. Don't put sensitive data in this database.
- 
-### 3. Get your API credentials
- 
-In Supabase: **Project Settings → API**.
-- **Project URL** (top of the page, e.g. `https://xxxxxxxx.supabase.co`)
-- **Publishable key** (under "Publishable and secret API keys" — this is the modern name for what used to be called the "anon key"). Never use the **secret key** here — it bypasses Row Level Security.
-### 4. Configure the app
- 
-Open `permanences.html` and edit these two lines near the top of the `<script>` block:
- 
-```js
-var SUPABASE_URL = "https://xxxxxxxx.supabase.co";
-var SUPABASE_KEY = "sb_publishable_xxxxxxxxxxxxxxxxxxxxxxxx";
+
+`make db-start` affiche, à la fin, l'URL de l'API et la clé `PUBLISHABLE_KEY`. On les retrouve avec `npx supabase status`. Créer alors le fichier `.env.local` (ignoré par git) :
+
+```bash
+cp .env.example .env.local
+# puis remplacer VITE_SUPABASE_KEY par la PUBLISHABLE_KEY affichée
 ```
- 
-## Deployment
- 
-⚠️ **Important**: this app cannot be hosted on Claude (as a published artifact) and connect to Supabase at the same time. Claude's own environment blocks outgoing network calls to external services, so `fetch()` calls to Supabase always fail there — the app will silently show demo/mock data instead in that context. This isn't a bug; it's expected, and it's exactly what demo mode is for (visual testing only).
- 
-For a real, working deployment, host the file outside Claude:
- 
-### Netlify (recommended, free, no code)
- 
-1. Download `permanences.html`.
-2. Go to [app.netlify.com/drop](https://app.netlify.com/drop) and drag the file in. This works without creating an account, and gives you an instant public URL like `https://random-name.netlify.app`.
-3. To keep the same URL for future updates, claim the site: create a free Netlify account when prompted after the first deploy.
-4. **To update the app later**: log into [app.netlify.com](https://app.netlify.com), open the site, go to the **Deploys** tab, and drag the updated `permanences.html` into the drop zone there. It redeploys to the same URL in seconds.
-Any other static host (GitHub Pages, Vercel, Cloudflare Pages, your own server, etc.) works the same way — it's a single static HTML file.
- 
-## Sharing with volunteers
- 
-Once deployed, share the Netlify (or other) URL directly — no account or login required to view or sign up. The in-app "🔗 Copier le lien" button copies whatever URL the app is currently running on, so use it *after* deployment, not from inside Claude.
- 
-## Notes and limits
- 
-- **Free Supabase tier** is far more than enough for this use case (a few hundred KB/year of data vs. 500 MB included). The one thing to know: a free project **pauses after 7 days of no activity**. Supabase emails a warning about a week before pausing. If your volunteer traffic is irregular, consider a small weekly cron job (e.g. GitHub Actions) pinging the Supabase REST API to keep it awake — or just manually unpause from the dashboard when needed.
-- There is no authentication for volunteers by design — anyone with the link can sign up or cancel a sign-up. Keep the link semi-private (shared directly with your volunteer group) rather than posting it publicly if that matters to you.
+
+```bash
+make dev         # http://localhost:5173
+```
+
+Le schéma (tables, RLS, policies) vient de `supabase/migrations/` et est appliqué automatiquement au démarrage de la base. Studio, pour inspecter les données : http://127.0.0.1:54323.
+
+## Commandes
+
+| Commande | Rôle |
+|---|---|
+| `make dev` | serveur de développement |
+| `make db-start` / `make db-stop` | démarrer / arrêter la base locale |
+| `make db-reset` | recréer la base **locale** depuis les migrations (efface ses données) |
+| `make test` | tests Vitest (domaine) |
+| `make lint` / `make format` | ESLint / Prettier (écriture) |
+| `make typecheck` | `vue-tsc` |
+| `make check` | lint + format + typecheck + tests |
+| `make build` | build de production dans `dist/` |
+
+`make db-reset` ne touche que la base locale. Ne jamais lancer la CLI Supabase avec `--remote`, ni `link` / `db push`, sur le projet de production.
+
+## Architecture
+
+```
+src/
+  views/PermanencesView.vue   page unique (route "/", routage en hash)
+  components/                 composants d'affichage (CSS scoped)
+  composables/useShifts.ts    état partagé + écritures
+  api/                        client Supabase, repository (seul module qui connaît les colonnes)
+  domain/                     règles métier en TypeScript pur (testées)
+supabase/migrations/          schéma versionné
+docs/                         recette, outils, idées, ancienne version
+```
+
+Les permanences récurrentes (mercredi, samedi, vendredi « Café des (futur·es) bébés ») ne sont pas stockées : `generateDefaultShifts` les calcule à chaque chargement. Détails dans [`.scratch/refonte-vue/spec.md`](.scratch/refonte-vue/spec.md).
+
+## Déployer
+
+Hébergement statique, par exemple Netlify (glisser-déposer) :
+
+1. `make build` : le build lit `.env.production` (URL et clé publishable de la base de production, publiques par conception, protégées par la RLS).
+2. Netlify, onglet **Deploys** : déposer le dossier **`dist/`** complet. L'URL ne change pas.
+
+Le routage en hash et `base: './'` rendent le même build valable sur tout hébergeur statique (Netlify, GitHub Pages) sans configuration.
+
+## Données
+
+- Deux tables : `extra_shifts` (permanences ajoutées à la main) et `signups` (inscriptions).
+- Aucune authentification : la RLS est ouverte volontairement, toute personne ayant le lien peut lire, s'inscrire et retirer une inscription. Ne rien stocker de sensible.
+- Le plan gratuit Supabase met un projet en pause après 7 jours sans activité : le réveiller depuis le dashboard au besoin.
