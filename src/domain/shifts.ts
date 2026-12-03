@@ -2,7 +2,7 @@ import { toKey } from './dates'
 import type { Filters, Recurrence, Shift, ShiftStatus, Signup } from './types'
 
 export const RECURRENCES: Recurrence[] = [
-  { weekday: 3, label: 'Mercredi matin' },
+  { weekday: 3, label: 'Mercredi après-midi' },
   { weekday: 6, label: 'Samedi matin' },
   { weekday: 5, label: 'Café des (futur·es) bébés', startDate: '2026-10-23' },
 ]

@@ -22,13 +22,13 @@ Appli web mobile d'inscription de bénévoles aux permanences du Café des enfan
 - Ajouter une page = une route + une vue (+ un `<nav>` dans `App.vue` à ce moment-là).
 - Schéma dans `supabase/migrations/`, aligné sur la prod. Sécurité = RLS ouverte par conception (aucune clé `secret`/`service_role` dans le repo).
 - Tables : `extra_shifts` (permanences ajoutées à la main) et `signups` (`shift_id`, `prenom`, `premiere`, `avec_enfant`).
-- **Les permanences récurrentes ne sont pas stockées** : `generateDefaultShifts()` les calcule à chaque chargement à partir de `RECURRENCES` (mercredi matin, samedi matin, vendredi « Café des (futur·es) bébés » dès `2026-10-23`). Leur `id` est la date `YYYY-MM-DD`, qui sert de `shift_id` dans `signups`. Une permanence ajoutée à la main a un `id` `date-xxxxxxxx` : deux cartes le même jour ont donc des inscrits séparés.
+- **Les permanences récurrentes ne sont pas stockées** : `generateDefaultShifts()` les calcule à chaque chargement à partir de `RECURRENCES` (mercredi après-midi, samedi matin, vendredi « Café des (futur·es) bébés » dès `2026-10-23`). Leur `id` est la date `YYYY-MM-DD`, qui sert de `shift_id` dans `signups`. Une permanence ajoutée à la main a un `id` `date-xxxxxxxx` : deux cartes le même jour ont donc des inscrits séparés.
 - Règle de validation (`shiftStatus`) : validée = au moins 2 inscrits dont au moins 1 confirmé·e (non novice, `premiere` = « Je débute »). Deux novices seuls ne valident pas.
 
 ## Conventions de code
 
 - Tout le code est commenté en anglais : commentaires, JSDoc et titres de tests. Les identifiants sont en anglais aussi.
-- Seuls restent en français l'interface (libellés, messages), les données métier (ex. `Mercredi matin`) et la documentation (`docs/`, `GLOSSARY.md`, `.scratch/`).
+- Seuls restent en français l'interface (libellés, messages), les données métier (ex. `Samedi matin`) et la documentation (`docs/`, `GLOSSARY.md`, `.scratch/`).
 
 ## Idées
 

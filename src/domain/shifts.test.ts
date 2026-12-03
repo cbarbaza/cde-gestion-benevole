@@ -85,12 +85,22 @@ describe('mergeShifts', () => {
   })
 })
 
+// The golden file is the OLD generator output; labels renamed on purpose since then.
+const RENAMED_LABELS: Record<string, string> = { 'Mercredi matin': 'Mercredi après-midi' }
+
 describe('generateDefaultShifts', () => {
-  it('reproduces the old generator exactly (golden)', () => {
+  it('reproduces the old generator exactly (golden), up to renamed labels', () => {
     for (const c of golden) {
       const [y, m, d] = c.today as [number, number, number]
-      expect(generateDefaultShifts(day(y, m, d), c.minFutureCount)).toEqual(c.shifts)
+      const expected = c.shifts.map((s) => ({ ...s, label: RENAMED_LABELS[s.label] ?? s.label }))
+      expect(generateDefaultShifts(day(y, m, d), c.minFutureCount)).toEqual(expected)
     }
+  })
+  it('labels Wednesday shifts "Mercredi après-midi"', () => {
+    const wednesday = generateDefaultShifts(day(2026, 12, 4), 5).find(
+      (s) => s.date === '2026-12-09',
+    )
+    expect(wednesday?.label).toBe('Mercredi après-midi')
   })
 
   const shifts = generateDefaultShifts(day(2026, 10, 23), 10)
