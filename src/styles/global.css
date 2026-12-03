@@ -1,4 +1,71 @@
+html,
 body {
   margin: 0;
-  font-family: system-ui, sans-serif;
+  padding: 0;
+  width: 100%;
+}
+
+:root {
+  --paper: #faf9f5;
+  --ink: #1b2a33;
+  --ink-soft: #5b6b72;
+  --line: #e4e0d6;
+  --ok: #3f7d5c;
+  --ok-bg: #e7f1ea;
+  --warn: #c98a1f;
+  --warn-bg: #fbf0dc;
+  --danger: #b94a32;
+  --danger-bg: #fbeae4;
+  --gold: #b8860b;
+  --card: #ffffff;
+}
+
+#app {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  min-height: 100vh;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 0 0 40px 0;
+  box-sizing: border-box;
+}
+
+#app * {
+  box-sizing: border-box;
+}
+
+/* Buttons shared by the add-shift and signup forms. */
+.btn-primary {
+  background: var(--ink);
+  color: #fff;
+  border: none;
+  padding: 13px 22px;
+  border-radius: 12px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-primary:active {
+  opacity: 0.85;
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1.5px solid var(--line);
+  color: var(--ink-soft);
+  border-radius: 9px;
+  padding: 10px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+/* Loading / error / empty messages. */
+.message {
+  margin: 30px 18px;
+  text-align: center;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
 }
