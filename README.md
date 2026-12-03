@@ -64,7 +64,7 @@ Les permanences récurrentes (mercredi, samedi, vendredi « Café des (futur·es
 
 Hébergement statique, par exemple Netlify (glisser-déposer) :
 
-1. `make build` : le build lit `.env.production` (URL et clé publishable de la base de production, publiques par conception, protégées par la RLS).
+1. Créer `.env.production` (ignoré par git, jamais commité) avec l'URL et la clé publishable de la base de production (voir `.env.example`), puis `make build` : le build lit ce fichier.
 2. Netlify, onglet **Deploys** : déposer le dossier **`dist/`** complet. L'URL ne change pas.
 
 Le routage en hash et `base: './'` rendent le même build valable sur tout hébergeur statique (Netlify, GitHub Pages) sans configuration.
@@ -74,3 +74,7 @@ Le routage en hash et `base: './'` rendent le même build valable sur tout hébe
 - Deux tables : `extra_shifts` (permanences ajoutées à la main) et `signups` (inscriptions).
 - Aucune authentification : la RLS est ouverte volontairement, toute personne ayant le lien peut lire, s'inscrire et retirer une inscription. Ne rien stocker de sensible.
 - Le plan gratuit Supabase met un projet en pause après 7 jours sans activité : le réveiller depuis le dashboard au besoin.
+
+## Licence
+
+[0BSD](LICENSE) : réutilisation libre pour tout usage, sans attribution requise, sans garantie ni responsabilité de l'auteur.
