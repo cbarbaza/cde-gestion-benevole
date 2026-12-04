@@ -21,3 +21,5 @@ coverage
 .eslintcache
 *.timestamp-*-*.mjs
 .env.production
+
+backups/*
