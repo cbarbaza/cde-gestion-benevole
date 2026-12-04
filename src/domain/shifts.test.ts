@@ -12,7 +12,7 @@ const signup = (isNovice: boolean): Signup => ({
 })
 const novice = signup(true)
 const confirmed = signup(false)
-const noFilters: Filters = { valid: false, notValid: false, novice: false }
+const noFilters: Filters = { valid: false, notValid: false, novice: false, blocked: false }
 const day = (y: number, m: number, d: number) => new Date(y, m - 1, d)
 
 describe('shiftStatus', () => {
@@ -40,6 +40,11 @@ describe('shiftStatus', () => {
 })
 
 describe('matchesFilters', () => {
+  it('blocked filter keeps only blocked shifts', () => {
+    expect(matchesFilters(empty, { ...noFilters, blocked: true }, true)).toBe(true)
+    expect(matchesFilters(empty, { ...noFilters, blocked: true }, false)).toBe(false)
+  })
+
   const validated = shiftStatus([novice, confirmed])
   const onlyNovices = shiftStatus([novice, novice])
   const empty = shiftStatus([])

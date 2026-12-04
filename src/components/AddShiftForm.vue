@@ -7,13 +7,14 @@ const { addShift } = useShifts()
 
 const date = ref('')
 const label = ref('')
+const blocked = ref(false)
 const busy = ref(false)
 
 async function submit() {
   if (!date.value) return
   busy.value = true
   try {
-    await addShift(date.value, label.value.trim() || 'Permanence')
+    await addShift(date.value, label.value.trim() || 'Permanence', blocked.value)
     emit('close')
   } catch {
     alert("L'ajout a échoué, vérifiez la connexion et réessayez.")
@@ -30,6 +31,9 @@ async function submit() {
       <label for="new-label">Intitulé (ex: Vendredi soir)</label>
       <input id="new-label" v-model="label" type="text" placeholder="Permanence" />
     </div>
+    <label class="check"
+      ><input v-model="blocked" type="checkbox" /> Bloquer les inscriptions bénévole</label
+    >
     <div class="row">
       <button class="btn-ghost" @click="emit('close')">Annuler</button>
       <button class="btn-primary" :disabled="busy" @click="submit">Ajouter</button>
@@ -63,6 +67,12 @@ input[type='text'] {
   font-size: 0.95rem;
   width: 100%;
   background: var(--paper);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .row {

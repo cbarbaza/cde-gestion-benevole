@@ -4,6 +4,8 @@ export interface Shift {
   date: string
   label: string
   auto: boolean
+  /** Volunteer signups are closed (hand-added shifts only). */
+  blocked?: boolean
 }
 
 export interface Signup {
@@ -27,6 +29,7 @@ export interface Filters {
   valid: boolean
   notValid: boolean
   novice: boolean
+  blocked: boolean
 }
 
 /** Weekly recurrence rule; `weekday` follows `Date.getDay()` (0 = Sunday). */
