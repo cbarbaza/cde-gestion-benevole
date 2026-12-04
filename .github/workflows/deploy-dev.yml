@@ -1,5 +1,6 @@
 name: deploy-dev
-# Manual only: Netlify credits are consumed per deploy, so deploy when asked.
+# Manual only: Netlify credits are consumed per deploy, and front and schema go together.
+# Dev database only: the prod URL must never be stored in GitHub secrets.
 on: workflow_dispatch
 
 jobs:
@@ -10,6 +11,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
+      - run: npx supabase db push --db-url "${{ secrets.DEV_DB_URL }}"
       - run: npm run build
         env:
           VITE_SUPABASE_URL: ${{ vars.DEV_SUPABASE_URL }}
