@@ -25,8 +25,8 @@ async function load() {
 }
 
 // Mutations let errors propagate: the calling component decides how to tell the user.
-async function addShift(date: string, label: string) {
-  extraShifts.value.push(await repo.addExtraShift(date, label))
+async function addShift(date: string, label: string, blocked: boolean) {
+  extraShifts.value.push(await repo.addExtraShift(date, label, blocked))
 }
 
 async function addSignup(shiftId: string, signup: NewSignup) {

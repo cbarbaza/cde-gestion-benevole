@@ -73,9 +73,10 @@ export function shiftStatus(signups: Signup[]): ShiftStatus {
 }
 
 /** Active filters combine with AND. */
-export function matchesFilters(status: ShiftStatus, filters: Filters): boolean {
+export function matchesFilters(status: ShiftStatus, filters: Filters, blocked = false): boolean {
   if (filters.valid && !status.isValidated) return false
   if (filters.notValid && status.isValidated) return false
   if (filters.novice && !status.hasNovice) return false
+  if (filters.blocked && !blocked) return false
   return true
 }

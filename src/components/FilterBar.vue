@@ -10,6 +10,7 @@ const chips: { key: keyof Filters; label: string }[] = [
   { key: 'valid', label: 'Validée' },
   { key: 'notValid', label: 'Non validée' },
   { key: 'novice', label: 'Novice' },
+  { key: 'blocked', label: 'Inscriptions bloquées' },
 ]
 
 const activeCount = computed(() => Object.values(filters.value).filter(Boolean).length)

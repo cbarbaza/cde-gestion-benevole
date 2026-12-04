@@ -16,6 +16,7 @@ const list = computed(() => signups.value[props.shift.id] ?? [])
 const status = computed(() => shiftStatus(list.value))
 
 const badge = computed(() => {
+  if (props.shift.blocked) return { cls: 'blocked', text: 'Pas besoin de bénévole sur ce créneau' }
   const { isValidated, count } = status.value
   if (isValidated) return { cls: 'ok', text: 'Ouverture validée' }
   if (count === 0) return { cls: 'danger', text: 'Aucun·e inscrit·e' }
@@ -52,8 +53,12 @@ async function remove(signupId: string) {
     </div>
 
     <div class="card-actions">
-      <SignupForm v-if="signupOpen" :shift-id="shift.id" @close="$emit('closeSignup')" />
-      <button v-else class="signup-toggle" @click="$emit('openSignup')">
+      <SignupForm
+        v-if="signupOpen && !shift.blocked"
+        :shift-id="shift.id"
+        @close="$emit('closeSignup')"
+      />
+      <button v-else-if="!shift.blocked" class="signup-toggle" @click="$emit('openSignup')">
         S'inscrire à cette permanence
       </button>
     </div>
@@ -71,6 +76,11 @@ async function remove(signupId: string) {
 
 .card.ok {
   border-left-color: var(--ok);
+}
+
+.card.blocked {
+  border-left-color: var(--blue);
+  background: var(--blue-bg);
 }
 
 .card.warn {
@@ -111,6 +121,11 @@ async function remove(signupId: string) {
 .status-badge.warn {
   background: var(--warn-bg);
   color: var(--warn);
+}
+
+.status-badge.blocked {
+  background: var(--blue-bg);
+  color: var(--blue);
 }
 
 .status-badge.danger {

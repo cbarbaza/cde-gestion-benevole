@@ -14,7 +14,7 @@ const MORE_STEP = 5
 
 const { extraShifts, signups, loading, error, load } = useShifts()
 
-const filters = ref<Filters>({ valid: false, notValid: false, novice: false })
+const filters = ref<Filters>({ valid: false, notValid: false, novice: false, blocked: false })
 const showFilters = ref(false)
 const showPast = ref(false)
 const openAddForm = ref(false)
@@ -31,7 +31,7 @@ const shifts = computed(() =>
     extraShifts.value,
     today,
     showPast.value,
-  ).filter((s) => matchesFilters(shiftStatus(signups.value[s.id] ?? []), filters.value)),
+  ).filter((s) => matchesFilters(shiftStatus(signups.value[s.id] ?? []), filters.value, s.blocked)),
 )
 
 const filtersActive = computed(() => Object.values(filters.value).some(Boolean))
