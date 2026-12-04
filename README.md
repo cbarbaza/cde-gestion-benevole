@@ -4,6 +4,10 @@ Appli web mobile d'inscription des bénévoles aux permanences du Café des enfa
 
 > L'ancienne version (un seul `index.html` en JS vanilla) et son README sont conservés dans [`docs/legacy/`](docs/legacy/). Elle sert de référence pour la recette ([`docs/recette.md`](docs/recette.md)).
 
+
+* Netlifly dev : [![Netlify Status](https://api.netlify.com/api/v1/badges/f7f412ab-cfd6-4542-934e-5c80278e5806/deploy-status)](https://app.netlify.com/projects/dev-gestion-benevole-cde/deploys)
+
+
 ## Prérequis
 
 - **Node** `^22.18` ou `>=24.12`, avec npm.
