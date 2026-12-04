@@ -21,7 +21,7 @@ Le plus simple : laisser Netlify construire depuis GitHub (pas besoin d'Action p
    - `VITE_SUPABASE_KEY` = clé publishable du projet **dev**
 5. Nommer le site (ex. `permanences-dev`) : l'URL devient `permanences-dev.netlify.app`.
 
-La production reste un site à part (dépôt manuel de `dist/` avec `.env.production`). Rien à changer.
+La production est un site Netlify à part, déployé par `deploy-prod` (§7).
 
 ## 3. Migrations vers la base de dev
 
@@ -41,7 +41,7 @@ Ne jamais mettre l'URL de prod dans `DEV_DB_URL`. Ne jamais commiter l'URL (elle
 2. `make check`.
 3. Pousser sur `develop` (la CI lance `make check`), puis déclencher le workflow `deploy-dev` (§5) : il applique les migrations puis déploie le front.
 4. Recetter sur le site de dev (`docs/recette.md`).
-5. Mettre en prod **à la main**, migrations d'abord (SQL Editor du dashboard prod ou procédure habituelle), puis `make build` + dépôt de `dist/`.
+5. Mettre en prod : fusionner dans `main`, puis lancer le workflow `deploy-prod` (§7). Il applique les migrations puis déploie le front.
 
 Règle de migration : rétrocompatible (ajouter avant de retirer), pour que le front de prod encore en ligne continue de marcher pendant la bascule.
 
@@ -53,7 +53,7 @@ Compte gratuit + dépôt public : minutes Actions illimitées. Le front et la ba
 |---|---|---|
 | `dev.yml` | PR, push sur `develop` | `make check` (lint, format, typecheck, tests) |
 | `deploy-dev.yml` | **à la main** (*Actions → deploy-dev → Run workflow*) | `supabase db push` sur la base dev, puis build et déploiement Netlify dev |
-| Prod | **aucun**, volontairement | geste manuel (garde-fou) |
+| `deploy-prod.yml` | **à la main**, depuis `main` uniquement | `make check`, migrations prod, puis déploiement Netlify prod (§7) |
 
 Dans `deploy-dev.yml`, un seul job : si la migration échoue, le front n'est pas déployé.
 
@@ -68,7 +68,7 @@ Mise en place (une fois) :
 Points d'attention :
 
 - **Dépôt public** : l'URL de base (mot de passe inclus) uniquement via `secrets`, jamais en clair.
-- **Pas de secret de prod** dans GitHub : aucune Action ne peut toucher la prod.
+- **Prod** : ses secrets sont dans GitHub, mais seul `deploy-prod` (manuel, `main` uniquement) les utilise ; ne jamais mettre `PROD_DB_URL` dans un workflow lancé par push ou PR.
 - **Pause Supabase gratuite** après 7 jours d'inactivité : le `db push` échoue tant que le projet dev n'est pas réveillé depuis le dashboard.
 - Les *Supabase branches* sont payantes : d'où « un projet = un environnement ».
 - Chaque déploiement Netlify coûte des crédits quelle que soit l'origine du build : l'économie vient du déclenchement manuel.
@@ -77,6 +77,6 @@ Points d'attention :
 
 Workflow `deploy-prod.yml`, déclenchement manuel uniquement (*Actions → deploy-prod → Run workflow*) et **seulement depuis `main`**. Il lance `make check`, applique les migrations sur la base de prod, puis déploie sur le site Netlify de prod. Arrêt à la première étape qui échoue.
 
-Secrets : `PROD_DB_URL` (session pooler du projet prod), `NETLIFY_PROD_SITE_ID` (`NETLIFY_AUTH_TOKEN` est partagé avec la dev). Variables : `PROD_SUPABASE_URL`, `PROD_SUPABASE_KEY`. Pour la prod, mettre aussi Netlify prod en *Stopped builds*.
+Secrets (valeurs sensibles) : `PROD_DB_URL` (session pooler du projet prod), `NETLIFY_PROD_SITE_ID` (`NETLIFY_AUTH_TOKEN` est partagé avec la dev). Variables : `PROD_SUPABASE_URL`, `PROD_SUPABASE_KEY`. Pour la prod, mettre aussi Netlify prod en *Stopped builds*.
 
 Qui peut lancer un workflow : uniquement les personnes ayant l'accès **écriture** au dépôt. Le public peut lire le code mais ne peut ni déclencher un workflow manuel, ni lire les secrets. Les PR de forks ne reçoivent jamais les secrets, et `deploy-prod` n'a pas d'autre déclencheur. Garde-fous en plus (gratuits sur dépôt public) : *Settings → Environments → production* → *Required reviewers* (vous), pour une validation avant chaque déploiement. Ne donner l'accès écriture à personne d'autre sans y réfléchir : une personne en écriture peut créer une branche avec un workflow qui lit les secrets.
