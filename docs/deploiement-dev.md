@@ -95,3 +95,15 @@ Points d'attention :
 - **Pas de secret de prod** dans GitHub : ainsi aucune Action ne peut toucher la prod.
 - **Pause Supabase gratuite** après 7 jours d'inactivité : un `db push` échouera tant que le projet dev n'est pas réveillé depuis le dashboard.
 - Le plan gratuit ne donne pas les *Supabase branches* (payant) : d'où ce schéma « un projet = un environnement ».
+
+## 6. Déploiement du front à la demande (économiser les crédits Netlify)
+
+Chaque déploiement Netlify coûte des crédits, quelle que soit l'origine du build. On évite donc le déploiement à chaque push : le workflow `deploy-dev.yml` se lance à la main (GitHub → *Actions* → *deploy-dev* → *Run workflow*).
+
+Mise en place (une fois) :
+
+1. Netlify → site dev → *Site configuration → Build & deploy → Continuous deployment* → **Stop builds** (sinon Netlify continue de construire à chaque push).
+2. Netlify → *User settings → Applications → Personal access tokens* : créer un jeton. *Site configuration → General* : copier le *Site ID*.
+3. GitHub → *Settings → Secrets and variables → Actions* :
+   - Secrets : `NETLIFY_AUTH_TOKEN`, `NETLIFY_DEV_SITE_ID`.
+   - Variables (non secrètes : URL et clé publishable) : `DEV_SUPABASE_URL`, `DEV_SUPABASE_KEY`.
