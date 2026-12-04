@@ -59,8 +59,8 @@ Dans `deploy-dev.yml`, un seul job : si la migration échoue, le front n'est pas
 
 Mise en place (une fois) :
 
-1. Netlify → site dev → *Site configuration → Build & deploy → Continuous deployment* → **Stop builds** (sinon Netlify continue de construire à chaque push).
-2. Netlify → *User settings → Applications → Personal access tokens* : créer un jeton. *Site configuration → General* : copier le *Site ID*.
+1. Netlify → site dev → *Project configuration → Developer settings → Build settings* → *Build status* : **Stopped builds**, puis *Save* (sinon Netlify continue de construire à chaque push).
+2. Netlify → *User settings → Applications → Personal access tokens* : créer un jeton. *Project configuration → General → Project details* : copier le *Project ID* (= Site ID).
 3. GitHub → *Settings → Secrets and variables → Actions* :
    - Secrets : `DEV_DB_URL` (URL session pooler, §1), `NETLIFY_AUTH_TOKEN`, `NETLIFY_DEV_SITE_ID`.
    - Variables (non secrètes : URL et clé publishable) : `DEV_SUPABASE_URL`, `DEV_SUPABASE_KEY`.
