@@ -10,7 +10,7 @@ Appli web mobile d'inscription de bénévoles aux permanences du Café des enfan
 
 - Local : voir le README (Docker + `make db-start`, `.env.local`, `make dev`). Commandes dans le `Makefile` ; `make check` = lint + format + typecheck + tests.
 - Déploiement : `make build` (lit `.env.production`, non commité : voir `.env.example`), puis dépôt de `dist/` sur Netlify. Pas de CI.
-- Jamais de commande Supabase CLI sur la production (`--remote`, `link`, `db push`). `make db-reset` ne vise que la base locale.
+- Jamais de commande Supabase CLI sur la production (`--remote`, `link`, `db push`) depuis un poste ou un agent ; seul le workflow manuel `deploy-prod` (GitHub Actions) migre la prod. `make db-reset` ne vise que la base locale.
 - Si Supabase est injoignable, la liste est remplacée par un message d'erreur (le mode démo de l'ancienne version a été supprimé).
 
 ## Architecture

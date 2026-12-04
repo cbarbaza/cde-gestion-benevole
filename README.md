@@ -48,7 +48,7 @@ Le schéma (tables, RLS, policies) vient de `supabase/migrations/` et est appliq
 | `make check` | lint + format + typecheck + tests |
 | `make build` | build de production dans `dist/` |
 
-`make db-reset` ne touche que la base locale. Ne jamais lancer la CLI Supabase avec `--remote`, ni `link` / `db push`, sur le projet de production.
+`make db-reset` ne touche que la base locale. Ne jamais lancer la CLI Supabase avec `--remote`, ni `link` / `db push`, sur le projet de production depuis un poste : la prod n'est migrée que par le workflow manuel `deploy-prod` (voir [`docs/deploiement-dev.md`](docs/deploiement-dev.md)).
 
 ## Architecture
 

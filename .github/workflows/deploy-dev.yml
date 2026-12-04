@@ -1,0 +1,23 @@
+name: deploy-dev
+# Manual only: Netlify credits are consumed per deploy, and front and schema go together.
+# Dev database only: the prod URL must never be stored in GitHub secrets.
+on: workflow_dispatch
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx supabase db push --db-url "${{ secrets.DEV_DB_URL }}"
+      - run: npm run build
+        env:
+          VITE_SUPABASE_URL: ${{ vars.DEV_SUPABASE_URL }}
+          VITE_SUPABASE_KEY: ${{ vars.DEV_SUPABASE_KEY }}
+      - run: npx netlify-cli deploy --prod --dir=dist
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_DEV_SITE_ID }}
