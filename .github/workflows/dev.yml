@@ -1,7 +1,7 @@
-name: dev
+name: develop
 on:
   push:
-    branches: [dev]
+    branches: [develop]
   pull_request:
 
 jobs:
