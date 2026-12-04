@@ -19,7 +19,7 @@ jobs:
         env:
           VITE_SUPABASE_URL: ${{ vars.PROD_SUPABASE_URL }}
           VITE_SUPABASE_KEY: ${{ vars.PROD_SUPABASE_KEY }}
-      - run: npx netlify-cli deploy --prod --dir=dist
+      - run: npx netlify-cli deploy --prod --no-build --dir=dist
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           NETLIFY_SITE_ID: ${{ secrets.NETLIFY_PROD_SITE_ID }}
