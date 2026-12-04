@@ -36,6 +36,7 @@ Le schéma (tables, RLS, policies) vient de `supabase/migrations/` et est appliq
 |---|---|
 | `make dev` | serveur de développement |
 | `make db-start` / `make db-stop` | démarrer / arrêter la base locale |
+| `make db-migrate` | applique les nouvelles migrations sur la base **locale** (garde les données) |
 | `make db-reset` | recréer la base **locale** depuis les migrations (efface ses données) |
 | `make test` | tests Vitest (domaine) |
 | `make lint` / `make format` | ESLint / Prettier (écriture) |

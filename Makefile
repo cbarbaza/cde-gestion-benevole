@@ -1,4 +1,4 @@
-.PHONY: install dev db-start db-stop db-reset test lint format format-check typecheck build check
+.PHONY: install dev db-start db-stop db-migrate db-reset test lint format format-check typecheck build check
 
 install:
 	npm install
@@ -11,6 +11,9 @@ db-start:
 
 db-stop:
 	npx supabase stop
+
+db-migrate:
+	npx supabase migration up
 
 db-reset:
 	npx supabase db reset
