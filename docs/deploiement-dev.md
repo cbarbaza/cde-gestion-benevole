@@ -72,3 +72,11 @@ Points d'attention :
 - **Pause Supabase gratuite** après 7 jours d'inactivité : le `db push` échoue tant que le projet dev n'est pas réveillé depuis le dashboard.
 - Les *Supabase branches* sont payantes : d'où « un projet = un environnement ».
 - Chaque déploiement Netlify coûte des crédits quelle que soit l'origine du build : l'économie vient du déclenchement manuel.
+
+## 7. Production : déploiement manuel via GitHub Actions
+
+Workflow `deploy-prod.yml`, déclenchement manuel uniquement (*Actions → deploy-prod → Run workflow*) et **seulement depuis `main`**. Il lance `make check`, applique les migrations sur la base de prod, puis déploie sur le site Netlify de prod. Arrêt à la première étape qui échoue.
+
+Secrets : `PROD_DB_URL` (session pooler du projet prod), `NETLIFY_PROD_SITE_ID` (`NETLIFY_AUTH_TOKEN` est partagé avec la dev). Variables : `PROD_SUPABASE_URL`, `PROD_SUPABASE_KEY`. Pour la prod, mettre aussi Netlify prod en *Stopped builds*.
+
+Qui peut lancer un workflow : uniquement les personnes ayant l'accès **écriture** au dépôt. Le public peut lire le code mais ne peut ni déclencher un workflow manuel, ni lire les secrets. Les PR de forks ne reçoivent jamais les secrets, et `deploy-prod` n'a pas d'autre déclencheur. Garde-fous en plus (gratuits sur dépôt public) : *Settings → Environments → production* → *Required reviewers* (vous), pour une validation avant chaque déploiement. Ne donner l'accès écriture à personne d'autre sans y réfléchir : une personne en écriture peut créer une branche avec un workflow qui lit les secrets.
